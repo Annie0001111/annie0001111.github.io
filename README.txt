@@ -1,17 +1,15 @@
-Annie0001111 V4.1 website package
+Annie0001111 V4.2 website package
 
-This update keeps the V4 page design and adds:
-- Annie's six previously supplied traditional artworks in the Gallery, with click-to-enlarge previews.
-- A latest-artwork image on Home.
-- Instagram profile links: https://www.instagram.com/annie0001111/
-- A transparent, softly blended version of the supplied Annie butterfly logo.
-- A working Guestbook submission using the existing Formspree endpoint. Guestbook messages are sent privately for review; they are NOT automatically published. Approved messages must be added to the public guestbook manually.
+This update keeps the V4.1 design and adds a real public Guestbook display area.
 
-The Guestbook and Art Request currently share the same Formspree endpoint, so both types of submissions will appear in the same Formspree form inbox. They are distinguished by the submission_type and subject fields.
+Guestbook workflow:
+1. Visitors submit messages through the existing Formspree form.
+2. Submissions arrive privately in Annie's Formspree notification inbox.
+3. Annie reviews each message and gets permission before publishing it.
+4. To publish an approved message, edit index.html and add an entry to the `approvedGuestbookMessages` array near the bottom of the script, using this format:
+   { message: 'Your approved message here', date: 'December 2026' },
+5. Upload the updated index.html to the repository root and commit. The approved message will then appear in the public Guestbook.
 
-Known limitations:
-- Formspree free plan does not support direct reference-image file uploads; Art Request currently accepts image URLs.
-- Guestbook moderation is manual. No public database or automatic display is connected.
-- Music/YouTube sections remain placeholders until Annie has recordings/videos to add; this is intentional.
+Important: This is a static GitHub Pages site. Formspree receives messages, but it does not automatically write them into the public page. Public display is intentionally manual so messages can be moderated. Never publish personal information, contact details, or a visitor's message without permission.
 
-Publish by uploading all files in this folder to the repository root, replacing the existing files. Keep all image assets beside index.html.
+All six artwork image files and logo.webp remain beside index.html. Upload all files in this folder to the repository root, replacing the existing same-named files.
