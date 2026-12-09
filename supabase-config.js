@@ -1,9 +1,22 @@
-// Public browser configuration only. Never put a service-role key or moderation API key here.
-// Fill these two values from your Supabase project settings after a parent/guardian helps create it.
+
+// Public Supabase configuration
+// Never put a service-role key or secret key in this file.
+
 window.annieSupabase = null;
+
 (function () {
-  const SUPABASE_URL = 'PASTE_YOUR_SUPABASE_PROJECT_URL_HERE';
-  const SUPABASE_ANON_KEY = 'PASTE_YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY_HERE';
-  if (!window.supabase || SUPABASE_URL.startsWith('PASTE_') || SUPABASE_ANON_KEY.startsWith('PASTE_')) return;
-  window.annieSupabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  const SUPABASE_URL = 'https://hinhzrlicbhxekfqpnmv.supabase.co';
+
+  const SUPABASE_ANON_KEY =
+    'sb_publishable_MdyzFYhIhJcuUd1UxAAm7gw_-_qPgnC1';
+
+  if (!window.supabase) {
+    console.error('Supabase library has not loaded.');
+    return;
+  }
+
+  window.annieSupabase = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_ANON_KEY
+  );
 })();
