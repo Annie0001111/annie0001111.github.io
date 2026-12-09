@@ -141,11 +141,11 @@ footer{margin-top:65px;background:linear-gradient(120deg,#17192e,#2b3158 58%,#44
     <div class="card"><form id="guestbookForm">
       <input type="text" id="guestbookWebsite" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-10000px" aria-hidden="true">
       <div class="field"><label for="guestbookInput">Your message</label><textarea id="guestbookInput" name="message" placeholder="Write a little note..." required maxlength="500"></textarea></div>
-      <p class="hint">Messages are automatically checked before appearing here. Please don't include personal information.</p>
+      <p class="hint">Messages are reviewed before appearing here. Please don't include personal information.</p>
       <button class="submit" id="guestbookSubmit" type="submit">Leave a message ↗</button>
       <p class="guest-status" id="guestbookStatus" role="status" aria-live="polite"></p>
     </form></div>
-    <div class="card"><h2 class="panel-title" style="margin-top:0">A little space for your words</h2><p class="hint">Kind messages that pass the automatic safety check appear here. ✧</p><div class="guest-wall-list" id="approvedGuestbook" aria-live="polite"><div class="guest-empty">Loading lovely notes… ✧</div></div><p class="hint">Kindness is always welcome. Thank you for leaving a thoughtful note!</p></div>
+    <div class="card"><h2 class="panel-title" style="margin-top:0">A little space for your words</h2><p class="hint">Kind messages approved for publication appear here. ✧</p><div class="guest-wall-list" id="approvedGuestbook" aria-live="polite"><div class="guest-empty">Loading lovely notes… ✧</div></div><p class="hint">Kindness is always welcome. Thank you for leaving a thoughtful note!</p></div>
   </div>
 </section>
 
@@ -213,7 +213,7 @@ artForm.addEventListener('submit',async e=>{
 });
 const paintfall=document.getElementById('paintfall');let paintTimer;let paintCooldown=0;document.querySelectorAll('#artForm input:not([type=file]),#artForm textarea').forEach(el=>el.addEventListener('focus',()=>{const now=Date.now();if(now-paintCooldown<850)return;paintCooldown=now;paintfall.classList.add('active');for(let i=0;i<17;i++){let d=document.createElement('div');d.className='drip';d.style.left=(Math.random()*100)+'%';d.style.animationDelay=(Math.random()*.9)+'s';d.style.height=(130+Math.random()*230)+'px';d.style.width=(6+Math.random()*13)+'px';paintfall.appendChild(d);setTimeout(()=>d.remove(),4700)}for(let i=0;i<34;i++){let s=document.createElement('i');s.className='paint-speck';s.style.left=(Math.random()*100)+'%';s.style.top=(-5+Math.random()*35)+'%';s.style.setProperty('--size',(3+Math.random()*8)+'px');s.style.setProperty('--duration',(2.2+Math.random()*1.8)+'s');s.style.setProperty('--drift',(-55+Math.random()*110)+'px');s.style.animationDelay=(Math.random()*.8)+'s';paintfall.appendChild(s);setTimeout(()=>s.remove(),4600)}clearTimeout(paintTimer);paintTimer=setTimeout(()=>paintfall.classList.remove('active'),4400)}));
 let guestTimer;const guestbookInput=document.getElementById('guestbookInput');if(guestbookInput){guestbookInput.addEventListener('input',()=>{if(!document.getElementById('guestbook').classList.contains('active')||guestTimer)return;guestTimer=setTimeout(()=>{guestTimer=null;if(guestbookInput.value.trim()&&Math.random()>.62){let b=document.createElement('div');b.className='fly-butterfly';b.setAttribute('aria-hidden','true');b.innerHTML='<i class="butterfly-wing left"></i><i class="butterfly-wing right"></i><i class="wing-lower left"></i><i class="wing-lower right"></i>';b.style.top=(25+Math.random()*48)+'%';document.body.appendChild(b);setTimeout(()=>b.remove(),6600)}},1150)});}
-// Guestbook V5: messages are screened server-side before being published.
+// Guestbook: submissions are stored privately as pending until manually reviewed.
 const guestbookForm=document.getElementById('guestbookForm');
 const guestbookWall=document.getElementById('approvedGuestbook');
 const guestbookStatus=document.getElementById('guestbookStatus');
@@ -248,13 +248,17 @@ if(guestbookForm){
     const honeypot=document.getElementById('guestbookWebsite').value;
     if(!message)return;
     if(!window.annieSupabase){guestbookStatus.textContent='The guestbook is not connected yet. Please try again later.';return;}
-    const original=guestbookSubmit.textContent;guestbookSubmit.disabled=true;guestbookSubmit.textContent='Checking…';guestbookStatus.textContent='';
+    const original=guestbookSubmit.textContent;guestbookSubmit.disabled=true;guestbookSubmit.textContent='Sending…';guestbookStatus.textContent='';
     try{
-      const {data,error}=await window.annieSupabase.functions.invoke('guestbook-submit',{body:{message,website:honeypot}});
-      if(error)throw error;
-      if(data?.published){guestbookStatus.textContent='Thank you! Your note passed the automatic check and is now published. ✧';guestbookForm.reset();await loadGuestbookEntries();}
-      else if(data?.received){guestbookStatus.textContent='Thank you! Your note was received but could not be published automatically.';guestbookForm.reset();}
-      else{throw new Error('Submission was not confirmed.');}
+      const response=await fetch('https://hinhzrlicbhxekfqpnmv.supabase.co/functions/v1/quick-service',{
+        method:'POST',
+        headers:{'Content-Type':'application/json','apikey':'sb_publishable_MdyzFYhIhJcuUd1UxAAm7gw_-_qPgnC1','Authorization':'Bearer sb_publishable_MdyzFYhIhJcuUd1UxAAm7gw_-_qPgnC1'},
+        body:JSON.stringify({message,website:honeypot})
+      });
+      const data=await response.json().catch(()=>({}));
+      if(!response.ok)throw new Error(data.error||'Submission failed');
+      guestbookStatus.textContent='Thank you! Your message has been received and is waiting for review. ✧';
+      guestbookForm.reset();
     }catch(error){guestbookStatus.textContent='Sorry, your message could not be submitted right now. Please try again later.';}
     finally{guestbookSubmit.disabled=false;guestbookSubmit.textContent=original;}
   });
